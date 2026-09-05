@@ -1,0 +1,7 @@
+﻿opencv-python
+mediapipe
+numpy
+pycaw
+comtypes
+python-dotenv
+colorama
