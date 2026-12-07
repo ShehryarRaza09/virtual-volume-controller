@@ -94,7 +94,7 @@ class VirtualVolumeController:
         return processed_frame
     
     def display_instructions(self, frame: np.ndarray):
-        instructions = ['Virtual Volume Controller', 'Pinch thumb & index to control volume', 'Move apart to increase', 'Move together to decrease', 'Press "q" or "ESC" to quit']
+        instructions = ['Virtual Volume Controller', 'Pinch thumb & index to control volume', 'Move apart to increase', 'Move together to decrease', '"M" mute, "F" fullscreen, "q"/ESC quit']
         y_pos = frame.shape[0] - 30
         for i, instruction in enumerate(instructions):
             cv2.putText(frame, instruction, (10, y_pos - i * 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
@@ -114,6 +114,11 @@ class VirtualVolumeController:
         
         self.running = True
         logger.info("Application running. Press 'q' to quit.")
+
+        # Resizable window (keeps aspect ratio); F toggles fullscreen
+        cv2.namedWindow(UI_WINDOW_NAME, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+        cv2.resizeWindow(UI_WINDOW_NAME, 1280, 720)
+        fullscreen = False
         
         try:
             while self.running:
@@ -131,6 +136,16 @@ class VirtualVolumeController:
                     logger.info("Quit key pressed")
                     break
                 
+                if key == ord('f'):
+                    fullscreen = not fullscreen
+                    cv2.setWindowProperty(
+                        UI_WINDOW_NAME, cv2.WND_PROP_FULLSCREEN,
+                        cv2.WINDOW_FULLSCREEN if fullscreen else cv2.WINDOW_NORMAL)
+
+                # Closing the window with the X button also quits
+                if cv2.getWindowProperty(UI_WINDOW_NAME, cv2.WND_PROP_VISIBLE) < 1:
+                    break
+
                 if key == ord('m'):
                     self.volume_controller.mute(not self.volume_controller.is_muted())
                     logger.info(f"Mute toggled: {self.volume_controller.is_muted()}")
