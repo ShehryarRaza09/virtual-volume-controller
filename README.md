@@ -1,7 +1,7 @@
 # 🎮 Virtual Volume Controller
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![Python](https://img.shields.io/badge/python-3.7+-green)
+![Python](https://img.shields.io/badge/python-3.9--3.12-green)
 ![License](https://img.shields.io/badge/license-MIT-orange)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
 
@@ -22,7 +22,7 @@ Control your system volume using hand gestures through your webcam. Built with P
 ## 📥 Installation
 
 ### Prerequisites
-- Python 3.7 or higher
+- Python 3.9 – 3.12
 - Webcam
 - Windows OS (for PyCaw)
 
@@ -30,7 +30,7 @@ Control your system volume using hand gestures through your webcam. Built with P
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/virtual-volume-controller.git
+git clone https://github.com/ShehryarRaza09/virtual-volume-controller.git
 cd virtual-volume-controller
 
 # Install dependencies

@@ -1,7 +1,7 @@
 ﻿opencv-python
-mediapipe
+mediapipe==0.10.21
 numpy
-pycaw
+pycaw>=20240210
 comtypes
 python-dotenv
 colorama
