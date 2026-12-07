@@ -34,7 +34,8 @@ class VirtualVolumeController:
         self.last_fps_time = time.time()
         
         self.running = False
-        self.volume_percent = 0
+        self._cleaned_up = False
+        self.volume_percent = int(self.volume_controller.get_volume() * 100)
         self.current_volume = 0.0
         
         signal.signal(signal.SIGINT, self.signal_handler)
@@ -43,9 +44,9 @@ class VirtualVolumeController:
         logger.info("Application initialized successfully")
     
     def signal_handler(self, sig, frame):
+        # Just stop the loop; run()'s finally block performs cleanup once.
         logger.info("Received shutdown signal")
         self.running = False
-        self.cleanup()
     
     def initialize_camera(self) -> bool:
         try:
@@ -74,13 +75,14 @@ class VirtualVolumeController:
             
             draw_landmarks_with_circles(processed_frame, landmarks, HandLandmarkIndices.THUMB_TIP, HandLandmarkIndices.INDEX_TIP)
             
-            volume = self.gesture_recognizer.calculate_volume_from_gesture(thumb_tip, index_tip)
+            # Compute once per frame so smoothing advances once and the bar matches the volume set
+            gesture_info = self.gesture_recognizer.get_gesture_info(thumb_tip, index_tip)
+            volume = gesture_info["volume_normalized"]
             self.volume_controller.set_volume(volume)
             
             self.current_volume = volume
             self.volume_percent = int(volume * 100)
             
-            gesture_info = self.gesture_recognizer.get_gesture_info(thumb_tip, index_tip)
             cv2.putText(processed_frame, f'Distance: {gesture_info["distance_pixels"]}px', (10, 60), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
         
         draw_volume_bar(processed_frame, self.volume_percent, UI_VOLUME_BAR_X, UI_VOLUME_BAR_Y, UI_VOLUME_BAR_WIDTH, UI_VOLUME_BAR_HEIGHT)
@@ -118,6 +120,7 @@ class VirtualVolumeController:
                 ret, frame = self.cap.read()
                 if not ret:
                     logger.warning("Failed to capture frame")
+                    time.sleep(0.05)
                     continue
                 
                 processed_frame = self.process_frame(frame)
@@ -140,6 +143,9 @@ class VirtualVolumeController:
             self.cleanup()
     
     def cleanup(self):
+        if self._cleaned_up:
+            return
+        self._cleaned_up = True
         logger.info("Cleaning up resources...")
         if self.cap:
             self.cap.release()

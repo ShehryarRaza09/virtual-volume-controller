@@ -15,8 +15,8 @@ except ImportError as e:
     sys.exit(1)
 
 if __name__ == '__main__':
-    if sys.version_info < (3, 7):
-        print("Error: Python 3.7 or higher is required")
+    if sys.version_info < (3, 9):
+        print("Error: Python 3.9 or higher is required")
         sys.exit(1)
     
     try:

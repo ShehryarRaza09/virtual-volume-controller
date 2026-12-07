@@ -13,13 +13,15 @@ class VolumeController:
             # Get audio devices
             devices = AudioUtilities.GetSpeakers()
             
-            # Get the volume interface - Different API for newer PyCaw
-            if hasattr(devices, 'Activate'):
-                # Newer PyCaw API
+            # Get the volume interface - the API differs between PyCaw versions
+            if hasattr(devices, 'EndpointVolume'):
+                # PyCaw >= 20240210: GetSpeakers() returns an AudioDevice wrapper
+                self.volume = devices.EndpointVolume
+            elif hasattr(devices, 'Activate'):
+                # Older PyCaw: GetSpeakers() returns the raw IMMDevice
                 interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
                 self.volume = cast(interface, POINTER(IAudioEndpointVolume))
             else:
-                # Older PyCaw API
                 interface = devices.GetInterface(IAudioEndpointVolume._iid_)
                 self.volume = cast(interface, POINTER(IAudioEndpointVolume))
             
